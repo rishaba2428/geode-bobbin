@@ -32,9 +32,19 @@ const cv=document.getElementById('board'),ctx=cv.getContext('2d');
 const colors={P:'#d58cff',B:'#69d8ff',C:'#ffc76b',X:'#373047'};
 const sampleGrid=[['P','B','C','P','B'],['C','X','B','C','P'],['B','P','C','B','C'],['P','C','B','P','B'],['C','B','P','C','B']];
 const sampleTarget=['B','C','P','C'];
-let path=[[0,0],[1,0]];
+let path=[[0,0]],moves=0;
 const $=id=>document.getElementById(id);
 function pos(x,y){return [60+x*120,150+y*105]}
+function tryPoint(x,y){
+  let last=path[path.length-1],dx=Math.abs(x-last[0]),dy=Math.abs(y-last[1]);
+  if(dx+dy!==1){$('msg').textContent='Choose a crystal directly above, below, left or right of the last one.';return}
+  path.push([x,y]);moves++;$('moves').textContent=moves;
+  drawBg();
+}
+cv.addEventListener('click',e=>{
+  let r=cv.getBoundingClientRect(),x=Math.round(((e.clientX-r.left)/r.width*600-60)/120),y=Math.round(((e.clientY-r.top)/r.height*600-150)/105);
+  if(x>=0&&x<5&&y>=0&&y<5){let [px,py]=pos(x,y);if(Math.hypot(px-(e.clientX-r.left)/r.width*600,py-(e.clientY-r.top)/r.height*600)<40)tryPoint(x,y);}
+});
 function drawCrystal(x,y,v,visited){
   let [px,py]=pos(x,y);
   if(v==='X'){
