@@ -30,14 +30,26 @@ button.primary{background:#a34fc2}button:active{transform:scale(.98)}
 <script>
 const cv=document.getElementById('board'),ctx=cv.getContext('2d');
 const colors={P:'#d58cff',B:'#69d8ff',C:'#ffc76b',X:'#373047'};
+const sampleGrid=[['P','B','C','P','B'],['C','X','B','C','P'],['B','P','C','B','C'],['P','C','B','P','B'],['C','B','P','C','B']];
 const $=id=>document.getElementById(id);
 function pos(x,y){return [60+x*120,150+y*105]}
+function drawCrystal(x,y,v,visited){
+  let [px,py]=pos(x,y);
+  if(v==='X'){
+    ctx.fillStyle='#373047';ctx.beginPath();ctx.moveTo(px,py-23);ctx.lineTo(px+20,py+16);ctx.lineTo(px-20,py+16);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#746480';ctx.stroke();ctx.fillStyle='#c4b4d0';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('×',px,py+5);
+  }else{
+    ctx.save();ctx.shadowColor=colors[v];ctx.shadowBlur=visited?19:9;ctx.fillStyle=colors[v];
+    ctx.beginPath();ctx.moveTo(px,py-23);ctx.lineTo(px+20,py-5);ctx.lineTo(px+13,py+20);ctx.lineTo(px-13,py+20);ctx.lineTo(px-20,py-5);ctx.closePath();ctx.fill();ctx.restore();
+  }
+}
 function drawBg(){
   ctx.clearRect(0,0,600,600);
   let grad=ctx.createRadialGradient(300,270,20,300,300,420);
   grad.addColorStop(0,'#34234e');grad.addColorStop(1,'#130f25');
   ctx.fillStyle=grad;ctx.fillRect(0,0,600,600);
   ctx.fillStyle='#f3e9ff';ctx.font='bold 16px system-ui';ctx.textAlign='left';ctx.fillText('TARGET',26,35);
+  for(let y=0;y<5;y++)for(let x=0;x<5;x++)drawCrystal(x,y,sampleGrid[y][x],x===0&&y===0);
 }
 drawBg();
 </script></body></html>
