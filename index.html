@@ -26,4 +26,18 @@ button.primary{background:#a34fc2}button:active{transform:scale(.98)}
 <p class="info"><b>How to play:</b> Tap adjacent glowing crystal points to connect them with thread. Match the target colour sequence shown at the top.</p>
 <div class="controls"><button class="primary" id="undo">↶ Undo</button><button id="reset">↻ Restart level</button><button id="next" style="display:none">Next level →</button></div>
 <div id="msg">Start at the glowing crystal, then connect neighbouring points to match the pattern.</div>
-</main></body></html>
+</main>
+<script>
+const cv=document.getElementById('board'),ctx=cv.getContext('2d');
+const colors={P:'#d58cff',B:'#69d8ff',C:'#ffc76b',X:'#373047'};
+const $=id=>document.getElementById(id);
+function pos(x,y){return [60+x*120,150+y*105]}
+function drawBg(){
+  ctx.clearRect(0,0,600,600);
+  let grad=ctx.createRadialGradient(300,270,20,300,300,420);
+  grad.addColorStop(0,'#34234e');grad.addColorStop(1,'#130f25');
+  ctx.fillStyle=grad;ctx.fillRect(0,0,600,600);
+  ctx.fillStyle='#f3e9ff';ctx.font='bold 16px system-ui';ctx.textAlign='left';ctx.fillText('TARGET',26,35);
+}
+drawBg();
+</script></body></html>
