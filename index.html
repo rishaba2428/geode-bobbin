@@ -37,7 +37,7 @@ const configs=[
   {name:'Spiral Cavern',target:['B','C','P','B','P','C','B','P'],grid:[['C','P','B','C','P'],['B','X','C','X','B'],['P','B','P','B','C'],['C','X','B','C','P'],['P','B','C','P','B']],start:[0,4]},
   {name:'Grand Geode Core',target:['C','B','P','C','B','C','P','B','C','P'],grid:[['P','C','B','P','C'],['B','X','P','X','B'],['C','B','C','B','P'],['P','X','B','X','C'],['B','C','P','B','P']],start:[0,0]}
 ];
-let level=0,score=0,complete=false,grid=configs[0].grid;
+let level=0,score=0,complete=false,grid=configs[0].grid;const cleared=new Set();
 function load(){grid=configs[level].grid;path=[configs[level].start];moves=0;complete=false;$('level').textContent=level+1;$('moves').textContent=0;$('score').textContent=score;$('next').style.display='none';draw();}
 let path=[[0,0]],moves=0;
 const $=id=>document.getElementById(id);
@@ -52,7 +52,7 @@ function tryPoint(x,y){
   if(seq.some((v,i)=>v!==configs[level].target[i])){$('msg').textContent='That colour does not match the next target. Undo and try again.';load();
 $('undo').onclick=()=>{if(path.length>1){path.pop();moves++;$('moves').textContent=moves;drawBg();}};
 $('reset').onclick=()=>{path=[[0,0]];moves=0;$('moves').textContent=0;drawBg();};return}
-  $('msg').textContent='Great! '+seq.length+' of '+configs[level].target.length+' crystals matched.';
+  if(seq.length===configs[level].target.length){complete=true;let earned=Math.max(40,140+level*25-moves*5);if(!cleared.has(level)){score+=earned;cleared.add(level);}$('score').textContent=score;$('msg').textContent='✨ Level '+(level+1)+' complete! +'+earned+' pts.';}else{$('msg').textContent='Great! '+seq.length+' of '+configs[level].target.length+' crystals matched.';}
   drawBg();
 }
 cv.addEventListener('click',e=>{
