@@ -41,6 +41,9 @@ function tryPoint(x,y){
   if(sampleGrid[y][x]==='X'){$('msg').textContent='That is a shard! Choose another crystal.';return}
   if(path.some(([a,b])=>a===x&&b===y)){$('msg').textContent='You already used that crystal. Try a different path.';return}
   path.push([x,y]);moves++;$('moves').textContent=moves;
+  let seq=path.slice(1).map(([a,b])=>sampleGrid[b][a]);
+  if(seq.some((v,i)=>v!==sampleTarget[i])){$('msg').textContent='That colour does not match the next target. Undo and try again.';drawBg();return}
+  $('msg').textContent='Great! '+seq.length+' of '+sampleTarget.length+' crystals matched.';
   drawBg();
 }
 cv.addEventListener('click',e=>{
