@@ -51,8 +51,8 @@ function tryPoint(x,y){
   let seq=path.slice(1).map(([a,b])=>grid[b][a]);
   if(seq.some((v,i)=>v!==configs[level].target[i])){$('msg').textContent='That colour does not match the next target. Undo and try again.';load();
 $('undo').onclick=()=>{if(path.length>1){path.pop();moves++;$('moves').textContent=moves;drawBg();}};
-$('reset').onclick=()=>{path=[[0,0]];moves=0;$('moves').textContent=0;drawBg();};return}
-  if(seq.length===configs[level].target.length){complete=true;let earned=Math.max(40,140+level*25-moves*5);if(!cleared.has(level)){score+=earned;cleared.add(level);}$('score').textContent=score;$('msg').textContent='✨ Level '+(level+1)+' complete! +'+earned+' pts.';}else{$('msg').textContent='Great! '+seq.length+' of '+configs[level].target.length+' crystals matched.';}
+$('reset').onclick=load;$('next').onclick=()=>{if(level<configs.length-1){level++;load();}};return}
+  if(seq.length===configs[level].target.length){complete=true;let earned=Math.max(40,140+level*25-moves*5);if(!cleared.has(level)){score+=earned;cleared.add(level);}$('score').textContent=score;$('msg').textContent='✨ Level '+(level+1)+' complete! +'+earned+' pts.';if(level<configs.length-1){$('next').style.display='block';$('next').textContent='Next: Level '+(level+2)+' →';}}else{$('msg').textContent='Great! '+seq.length+' of '+configs[level].target.length+' crystals matched.';}
   drawBg();
 }
 cv.addEventListener('click',e=>{
