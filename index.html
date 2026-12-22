@@ -30,8 +30,12 @@ button.primary{background:#a34fc2}button:active{transform:scale(.98)}
 <script>
 const cv=document.getElementById('board'),ctx=cv.getContext('2d');
 const colors={P:'#d58cff',B:'#69d8ff',C:'#ffc76b',X:'#373047'};
-const sampleGrid=[['P','B','C','P','B'],['C','X','B','C','P'],['B','P','C','B','C'],['P','C','B','P','B'],['C','B','P','C','B']];
-const sampleTarget=['B','C','P','C'];
+const configs=[
+  {name:'Quartz Entry',target:['B','C','P','C'],grid:[['P','B','C','P','B'],['C','X','B','C','P'],['B','P','C','B','C'],['P','C','B','P','B'],['C','B','P','C','B']],start:[0,0]},
+  {name:'Amethyst Vein',target:['C','P','B','C','P','B'],grid:[['P','C','B','P','C'],['B','P','X','C','B'],['C','B','P','B','C'],['P','C','B','P','C'],['B','P','C','B','P']],start:[0,0]}
+];
+let level=0,score=0,complete=false,grid=configs[0].grid;
+const sampleGrid=grid,sampleTarget=configs[0].target;
 let path=[[0,0]],moves=0;
 const $=id=>document.getElementById(id);
 function pos(x,y){return [60+x*120,150+y*105]}
