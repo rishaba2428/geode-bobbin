@@ -21,6 +21,7 @@ button.primary{background:#a34fc2}button:active{transform:scale(.98)}
   <div class="pill">Level <span id="level">1</span>/5</div>
   <div class="pill">🧵 Moves: <span id="moves">0</span></div>
   <div class="pill">⭐ Score: <span id="score">0</span></div>
+  <div class="lvl-pills" id="lvlPills"></div>
 </div>
 <div class="panel"><canvas id="board" width="600" height="600"></canvas></div>
 <p class="info"><b>How to play:</b> Tap adjacent glowing crystal points to connect them with thread. Match the target colour sequence shown at the top.</p>
@@ -38,7 +39,9 @@ const configs=[
   {name:'Grand Geode Core',target:['C','B','P','C','B','C','P','B','C','P'],grid:[['P','C','B','P','C'],['B','X','P','X','B'],['C','B','C','B','P'],['P','X','B','X','C'],['B','C','P','B','P']],start:[0,0]}
 ];
 let level=0,score=0,complete=false,grid=configs[0].grid;const cleared=new Set();
-function load(){grid=configs[level].grid;path=[configs[level].start];moves=0;complete=false;$('level').textContent=level+1;$('moves').textContent=0;$('score').textContent=score;$('next').style.display='none';draw();}
+function renderPills(){$('lvlPills').innerHTML=configs.map((c,i)=>`<button class="lvl-btn ${i===level?'active':''} ${cleared.has(i)?'done':''}" onclick="jumpLevel(${i})">L${i+1}</button>`).join('');}
+window.jumpLevel=i=>{level=i;load();};
+function load(){grid=configs[level].grid;path=[configs[level].start];moves=0;complete=false;$('level').textContent=level+1;$('moves').textContent=0;$('score').textContent=score;$('next').style.display='none';renderPills();draw();}
 let path=[[0,0]],moves=0;
 const $=id=>document.getElementById(id);
 function pos(x,y){return [60+x*120,150+y*105]}
