@@ -14,10 +14,9 @@ canvas{display:block;width:100%;border-radius:12px;background:#130f25;touch-acti
 button{border:0;border-radius:12px;padding:12px 16px;background:#59417e;color:white;font-weight:800;font-size:15px;cursor:pointer;flex:1}
 button.primary{background:#a34fc2}button:active{transform:scale(.98)}
 #msg{margin-top:12px;background:#29213e;border:1px solid #51416d;border-radius:12px;padding:12px;min-height:48px}
-</style>
-</head>
+</style></head>
 <body><main>
-<h1>💎 Geode Bobbin</h1><p class="sub">Wind the glowing thread across 5 crystal caverns. Match the pattern &amp; avoid shards!</p>
+<h1>💎 Geode Bobbin</h1><p class="sub">Wind the glowing thread across 5 crystal caverns. Match the pattern & avoid shards!</p>
 <div class="stats">
   <div class="pill">Level <span id="level">1</span>/5</div>
   <div class="pill">🧵 Moves: <span id="moves">0</span></div>
@@ -31,7 +30,6 @@ button.primary{background:#a34fc2}button:active{transform:scale(.98)}
 </main>
 <script>
 const cv=document.getElementById('board'),ctx=cv.getContext('2d');
-const colors={P:'#d58cff',B:'#69d8ff',C:'#ffc76b',X:'#373047'};
 const configs=[
   {name:'Quartz Entry',target:['B','C','P','C'],grid:[['P','B','C','P','B'],['C','X','B','C','P'],['B','P','C','B','C'],['P','C','B','P','B'],['C','B','P','C','B']],start:[0,0]},
   {name:'Amethyst Vein',target:['C','P','B','C','P','B'],grid:[['P','C','B','P','C'],['B','P','X','C','B'],['C','B','P','B','C'],['P','C','B','P','C'],['B','P','C','B','P']],start:[0,0]},
@@ -39,58 +37,58 @@ const configs=[
   {name:'Spiral Cavern',target:['B','C','P','B','P','C','B','P'],grid:[['C','P','B','C','P'],['B','X','C','X','B'],['P','B','P','B','C'],['C','X','B','C','P'],['P','B','C','P','B']],start:[0,4]},
   {name:'Grand Geode Core',target:['C','B','P','C','B','C','P','B','C','P'],grid:[['P','C','B','P','C'],['B','X','P','X','B'],['C','B','C','B','P'],['P','X','B','X','C'],['B','C','P','B','P']],start:[0,0]}
 ];
-let level=0,score=0,complete=false,grid=configs[0].grid;const cleared=new Set();
-function renderPills(){$('lvlPills').innerHTML=configs.map((c,i)=>`<button class="lvl-btn ${i===level?'active':''} ${cleared.has(i)?'done':''}" onclick="jumpLevel(${i})">L${i+1}</button>`).join('');}
-window.jumpLevel=i=>{level=i;load();};
-function load(){grid=configs[level].grid;path=[configs[level].start];moves=0;complete=false;$('level').textContent=level+1;$('moves').textContent=0;$('score').textContent=score;$('next').style.display='none';renderPills();draw();}
-let path=[[0,0]],moves=0;
+const colors={P:'#d58cff',B:'#69d8ff',C:'#ffc76b',X:'#373047'};
+let level=0,score=0,path=[],moves=0,complete=false,grid=[];
+const cleared=new Set();
 const $=id=>document.getElementById(id);
 function pos(x,y){return [60+x*120,150+y*105]}
+function renderPills(){
+  $('lvlPills').innerHTML=configs.map((c,i)=>`<button class="lvl-btn ${i===level?'active':''} ${cleared.has(i)?'done':''}" onclick="jumpLevel(${i})" title="${c.name}">L${i+1}</button>`).join('');
+}
+window.jumpLevel=(i)=>{level=i;load();};
+function load(){
+  grid=configs[level].grid;path=[configs[level].start];moves=0;complete=false;
+  $('level').textContent=level+1;$('moves').textContent=0;$('score').textContent=score;
+  $('next').style.display='none';
+  $('msg').textContent=`Level ${level+1} (${configs[level].name}): Connect adjacent crystals to match all ${configs[level].target.length} target gems.`;
+  renderPills();draw();
+}
+function draw(){
+  ctx.clearRect(0,0,600,600);
+  let grad=ctx.createRadialGradient(300,270,20,300,300,420);grad.addColorStop(0,'#34234e');grad.addColorStop(1,'#130f25');ctx.fillStyle=grad;ctx.fillRect(0,0,600,600);
+  ctx.fillStyle='#f3e9ff';ctx.font='bold 16px system-ui';ctx.textAlign='left';ctx.fillText('TARGET',26,35);
+  const tgt=configs[level].target;
+  const stepX=Math.min(44, (570-120)/tgt.length);
+  tgt.forEach((v,i)=>{
+    const cx=120+i*stepX;
+    ctx.fillStyle=colors[v];ctx.beginPath();ctx.arc(cx,30,12,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=i<path.length-1?'#65d99a':'#fff';ctx.lineWidth=i<path.length-1?3:2;ctx.stroke();
+  });
+  ctx.fillStyle='#bdaed1';ctx.font='13px system-ui';ctx.fillText(`Level ${level+1}: ${configs[level].name} — Tap neighbouring crystals to wind thread`,26,72);
+  if(path.length){ctx.beginPath();path.forEach(([x,y],i)=>{let [px,py]=pos(x,y);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)});ctx.strokeStyle='#f0a4ff';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='#d58cff';ctx.shadowBlur=15;ctx.stroke();ctx.shadowBlur=0}
+  for(let y=0;y<5;y++)for(let x=0;x<5;x++){let v=grid[y][x],[px,py]=pos(x,y),visited=path.some(([a,b])=>a===x&&b===y);if(v==='X'){ctx.fillStyle='#373047';ctx.beginPath();ctx.moveTo(px,py-23);ctx.lineTo(px+20,py+16);ctx.lineTo(px-20,py+16);ctx.closePath();ctx.fill();ctx.strokeStyle='#746480';ctx.stroke();ctx.fillStyle='#c4b4d0';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('×',px,py+5)}else{ctx.save();ctx.shadowColor=colors[v];ctx.shadowBlur=visited?19:9;ctx.fillStyle=colors[v];ctx.beginPath();ctx.moveTo(px,py-23);ctx.lineTo(px+20,py-5);ctx.lineTo(px+13,py+20);ctx.lineTo(px-13,py+20);ctx.lineTo(px-20,py-5);ctx.closePath();ctx.fill();ctx.restore();if(visited){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke()}}}
+}
 function tryPoint(x,y){
+  if(complete)return;
   let last=path[path.length-1],dx=Math.abs(x-last[0]),dy=Math.abs(y-last[1]);
   if(dx+dy!==1){$('msg').textContent='Choose a crystal directly above, below, left or right of the last one.';return}
   if(grid[y][x]==='X'){$('msg').textContent='That is a shard! Choose another crystal.';return}
   if(path.some(([a,b])=>a===x&&b===y)){$('msg').textContent='You already used that crystal. Try a different path.';return}
   path.push([x,y]);moves++;$('moves').textContent=moves;
-  let seq=path.slice(1).map(([a,b])=>grid[b][a]);
-  if(seq.some((v,i)=>v!==configs[level].target[i])){$('msg').textContent='That colour does not match the next target. Undo and try again.';load();
-$('undo').onclick=()=>{if(path.length>1){path.pop();moves++;$('moves').textContent=moves;drawBg();}};
-$('reset').onclick=load;$('next').onclick=()=>{if(level<configs.length-1){level++;load();}};return}
-  if(seq.length===configs[level].target.length){complete=true;let earned=Math.max(40,140+level*25-moves*5);if(!cleared.has(level)){score+=earned;cleared.add(level);}$('score').textContent=score;$('msg').textContent='✨ Level '+(level+1)+' complete! +'+earned+' pts.';if(level<configs.length-1){$('next').style.display='block';$('next').textContent='Next: Level '+(level+2)+' →';}}else{$('msg').textContent='Great! '+seq.length+' of '+configs[level].target.length+' crystals matched.';}
-  drawBg();
+  let seq=path.slice(1).map(([a,b])=>grid[b][a]);let target=configs[level].target;
+  if(seq.some((v,i)=>v!==target[i])){$('msg').textContent='That colour does not match the next target. Undo and try again.';draw();return}
+  if(seq.length===target.length){
+    complete=true;
+    let earned=Math.max(40,140+level*25-moves*5);
+    if(!cleared.has(level)){score+=earned;cleared.add(level);}
+    $('score').textContent=score;renderPills();
+    $('msg').textContent=`✨ Level ${level+1} complete! Perfect geode thread path (+${earned} pts).`;
+    if(level<configs.length-1){$('next').style.display='block';$('next').textContent=`Next: Level ${level+2} →`;}
+    else{$('msg').textContent+=' All 5 Geode Bobbin caverns mastered! 🏆';}
+  } else $('msg').textContent='Great! '+seq.length+' of '+target.length+' crystals matched. Keep going!';
+  draw();
 }
-cv.addEventListener('click',e=>{
-  let r=cv.getBoundingClientRect(),x=Math.round(((e.clientX-r.left)/r.width*600-60)/120),y=Math.round(((e.clientY-r.top)/r.height*600-150)/105);
-  if(x>=0&&x<5&&y>=0&&y<5){let [px,py]=pos(x,y);if(Math.hypot(px-(e.clientX-r.left)/r.width*600,py-(e.clientY-r.top)/r.height*600)<40)tryPoint(x,y);}
-});
-function drawCrystal(x,y,v,visited){
-  let [px,py]=pos(x,y);
-  if(v==='X'){
-    ctx.fillStyle='#373047';ctx.beginPath();ctx.moveTo(px,py-23);ctx.lineTo(px+20,py+16);ctx.lineTo(px-20,py+16);ctx.closePath();ctx.fill();
-    ctx.strokeStyle='#746480';ctx.stroke();ctx.fillStyle='#c4b4d0';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText('×',px,py+5);
-  }else{
-    ctx.save();ctx.shadowColor=colors[v];ctx.shadowBlur=visited?19:9;ctx.fillStyle=colors[v];
-    ctx.beginPath();ctx.moveTo(px,py-23);ctx.lineTo(px+20,py-5);ctx.lineTo(px+13,py+20);ctx.lineTo(px-13,py+20);ctx.lineTo(px-20,py-5);ctx.closePath();ctx.fill();ctx.restore();
-    if(visited){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.stroke();}
-  }
-}
-function drawBg(){
-  ctx.clearRect(0,0,600,600);
-  let grad=ctx.createRadialGradient(300,270,20,300,300,420);
-  grad.addColorStop(0,'#34234e');grad.addColorStop(1,'#130f25');
-  ctx.fillStyle=grad;ctx.fillRect(0,0,600,600);
-  ctx.fillStyle='#f3e9ff';ctx.font='bold 16px system-ui';ctx.textAlign='left';ctx.fillText('TARGET',26,35);
-  const stepX=Math.min(44,(570-120)/configs[level].target.length);
-  configs[level].target.forEach((v,i)=>{
-    const cx=120+i*stepX;
-    ctx.fillStyle=colors[v];ctx.beginPath();ctx.arc(cx,30,12,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle=i<path.length-1?'#65d99a':'#fff';ctx.lineWidth=i<path.length-1?3:2;ctx.stroke();
-  });
-  if(path.length){
-    ctx.beginPath();path.forEach(([x,y],i)=>{let [px,py]=pos(x,y);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);});
-    ctx.strokeStyle='#f0a4ff';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='#d58cff';ctx.shadowBlur=15;ctx.stroke();ctx.shadowBlur=0;
-  }
-  for(let y=0;y<5;y++)for(let x=0;x<5;x++)drawCrystal(x,y,grid[y][x],path.some(([a,b])=>a===x&&b===y));
-}
-drawBg();
+cv.addEventListener('click',e=>{let r=cv.getBoundingClientRect(),x=Math.round(((e.clientX-r.left)/r.width*600-60)/120),y=Math.round(((e.clientY-r.top)/r.height*600-150)/105);if(x>=0&&x<5&&y>=0&&y<5){let [px,py]=pos(x,y);if(Math.hypot(px-(e.clientX-r.left)/r.width*600,py-(e.clientY-r.top)/r.height*600)<40)tryPoint(x,y)}});
+$('undo').onclick=()=>{if(path.length>1&&!complete){path.pop();moves++;$('moves').textContent=moves;$('msg').textContent='Last thread segment removed. Continue matching the pattern.';draw()}};
+$('reset').onclick=load;$('next').onclick=()=>{if(level<configs.length-1){level++;load();}};load();
 </script></body></html>
